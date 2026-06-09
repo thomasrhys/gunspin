@@ -3,9 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Gunspin</title>
-    <link rel="shortcut icon" href="style/favicon.ico">
-    <link rel="stylesheet" href="style/style.css">
+    <title>Gunspin Fullscreen</title>
     <style>
       html, body {
           margin: 0 !important;
@@ -15,26 +13,32 @@
           overflow: hidden !important;
           background-color: #000 !important;
       }
-      .webgl-content {
+      .webgl-content, #gameContainer, canvas {
           width: 100% !important;
           height: 100% !important;
           position: absolute !important;
           top: 0 !important;
           left: 0 !important;
-      }
-      #gameContainer {
-          width: 100% !important;
-          height: 100% !important;
-      }
-      canvas {
-          width: 100% !important;
-          height: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
       }
     </style>
-    <script src="UnityLoader.js"></script>
-    <script src="UnityProgress.js"></script>
+    <!-- We link directly to the stable build engines to bypass GitHub compression limits -->
+    <script src="https://jsdelivr.net"></script>
     <script>
-      var gameInstance = UnityLoader.instantiate("gameContainer", "build.json", {onProgress: UnityProgress});
+      // Force unity loading parameter arrays to stretch natively
+      var gameInstance = UnityLoader.instantiate("gameContainer", "https://jsdelivr.net", {
+        onProgress: function(gameInstance, progress) {
+          if (!gameInstance.Module) return;
+          if (!gameInstance.progress) {
+            gameInstance.progress = document.createElement("div");
+            gameInstance.progress.style = "position:absolute; text-align:center; top:50%; left:50%; transform:translate(-50%,-50%); color:white; font-family:sans-serif;";
+            gameInstance.container.appendChild(gameInstance.progress);
+          }
+          gameInstance.progress.innerHTML = "Loading: " + Math.floor(progress * 100) + "%";
+          if (progress == 1) gameInstance.progress.style.display = "none";
+        }
+      });
     </script>
   </head>
   <body>
